@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""Generate Shulker Browser's mod menu icon: a shulker box, open.
+"""Generate Shulker Browser's mod menu icon: a shulker box opened where it sits.
 
-The vanilla purple shulker box side, split where the lid meets the base and
-pulled apart, with the dark of the inside showing in the gap. A closed box is
-just a purple square; the gap is what says it can be looked into. Source pixels
-are read straight out of the vanilla Minecraft jar and scaled nearest
+A purple shulker box standing in an inventory slot, its lid risen off it the
+way a shulker's does, and what was packed inside coming up into the gap: a
+diamond, a golden apple, an ender pearl. The box is drawn in the same
+isometric view the game draws block items in a slot, from the shulker entity
+texture's own lid and base faces, so it is the shulker box a player knows; the
+slot is vanilla's slot sprite, the items vanilla's item sprites at x2. Source
+pixels are read straight out of the vanilla Minecraft jar and mapped nearest
 neighbour, never smoothed.
 
 Pure stdlib PNG reader and writer (zlib + struct) so it runs without Pillow, the
@@ -20,7 +23,6 @@ import struct
 import sys
 import zipfile
 import zlib
-from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "src/main/resources/assets/shulker-browser-justfatlard/icon.png")
@@ -194,56 +196,141 @@ def write_png(path, pixels):
     print("wrote %s (%dx%d)" % (path, width, height))
 
 
-def scale(pixels, n):
-    """Nearest neighbour only: these are pixel textures, never smooth them."""
-    return [[px for px in row for _ in range(n)] for row in pixels for _ in range(n)]
-
-
-def blank(size=16):
-    return [[CLEAR] * size for _ in range(size)]
-
-
-def stamp(sprite, art, left, top):
-    """Lay art onto the sprite at (left, top); transparent source pixels leave
-    the sprite alone."""
-    for y, row in enumerate(art):
-        for x, px in enumerate(row):
-            if px[3] and 0 <= top + y < len(sprite) and 0 <= left + x < len(sprite[0]):
-                sprite[top + y][left + x] = px
-    return sprite
-
-
-def crop(pixels, left, top, width, height):
-    return [row[left:left + width] for row in pixels[top:top + height]]
-
-
 def shade(px, factor):
     """Darken (or brighten) a pixel, alpha untouched."""
     return tuple(min(255, int(c * factor)) for c in px[:3]) + (px[3],)
 
 
-LID_ROWS = 6      # the lid is the top six rows of the side texture
-GAP_ROWS = 3      # how far it has lifted
-INSIDE = 0.22     # how dark the inside is
+SIZE = 128
+PANEL = (198, 198, 198, 255)      # the container screen's grey
+OUTLINE = (24, 8, 36, 255)        # a deep purple-black ring around the box
+ENTITY = "entity/shulker/shulker_purple.png"
+
+# The isometric view: one texel along X or Z steps 2px across and 1px down,
+# one texel up is 2.5px; the same 2:1 a block item has in a slot.
+ISO_H = 2.0
+ISO_V = 2.5
+CX, CY = 64, 88                   # where the box's ground corner (0, 0, 0) lands
+
+TOP, LEFT, RIGHT = 1.0, 0.82, 0.62   # face shading, as the game lights a block item
+INSIDE = 0.42                        # the inside of the box
+LID_INSIDE = 0.30                    # the inside of the lid, seen through its notches
+LID_LIFT = (-4, 13, -4)              # how far the lid has risen (and drifted back)
+
+SLOT = (28, 52, 4)                   # left, top, scale of the slot the box sits in
+ITEMS = [("diamond", 30, 57), ("golden_apple", 48, 47), ("ender_pearl", 66, 57)]
+
+_TEXTURES = {}
+
+
+def tex(name):
+    if name not in _TEXTURES:
+        _TEXTURES[name] = vanilla(name)
+    return _TEXTURES[name]
+
+
+def canvas(fill):
+    return [[fill] * SIZE for _ in range(SIZE)]
+
+
+def blit(dst, src, sx, sy, sw, sh, dx, dy, scale):
+    """Stamp a source rect at an integer scale; transparent pixels skipped."""
+    for y in range(sh * scale):
+        for x in range(sw * scale):
+            px = src[sy + y // scale][sx + x // scale]
+            if px[3] and 0 <= dy + y < SIZE and 0 <= dx + x < SIZE:
+                dst[dy + y][dx + x] = px
+
+
+def project(X, Y, Z):
+    """World texel coordinates to screen pixels."""
+    return (CX + (X - Z) * ISO_H, CY + (X + Z) * ISO_H / 2 - Y * ISO_V)
+
+
+def axis(dX, dY, dZ):
+    """A world step as a screen step."""
+    return ((dX - dZ) * ISO_H, (dX + dZ) * ISO_H / 2 - dY * ISO_V)
+
+
+def face(dst, sx, sy, sw, sh, origin, u, v, tint):
+    """Map the sw x sh rect of the shulker texture onto the screen
+    parallelogram origin + a*u + b*v (world coordinates), by sampling the
+    texel under each pixel centre: nearest neighbour, never filtered."""
+    src = tex(ENTITY)
+    ox, oy = project(*origin)
+    A, B = axis(*u), axis(*v)
+    det = A[0] * B[1] - A[1] * B[0]
+    xs = [ox + a * A[0] + b * B[0] for a in (0, sw) for b in (0, sh)]
+    ys = [oy + a * A[1] + b * B[1] for a in (0, sw) for b in (0, sh)]
+    for y in range(max(0, int(min(ys)) - 1), min(SIZE, int(max(ys)) + 2)):
+        for x in range(max(0, int(min(xs)) - 1), min(SIZE, int(max(xs)) + 2)):
+            px, py = x + 0.5 - ox, y + 0.5 - oy
+            a = (px * B[1] - py * B[0]) / det
+            b = (A[0] * py - A[1] * px) / det
+            if 0 <= a < sw and 0 <= b < sh:
+                c = src[sy + int(b)][sx + int(a)]
+                if c[3]:
+                    dst[y][x] = shade(c, tint)
+
+
+# Shulker entity texture regions (64x64 sheet).
+LID_TOP = (16, 0, 16, 16)
+LID_SIDE = (0, 16, 16, 12)       # notched at the bottom middle, where the base's tab fits
+BASE_SIDE = (0, 44, 16, 8)       # a tab at the top middle, the corners cut away
+BASE_FLOOR = (32, 28, 16, 16)
+
+
+def draw_lid(lay):
+    """The lid, a 16x12x16 shell, raised off the base."""
+    dx, dy, dz = LID_LIFT
+    bottom = 4 + dy                  # closed, the lid's rim sits 4 texels up the base
+    top = bottom + 12
+    # the two far walls, from inside: what the front notches show
+    face(lay, *LID_SIDE, (16 + dx, top, dz), (-1, 0, 0), (0, -1, 0), LID_INSIDE)
+    face(lay, *LID_SIDE, (dx, top, dz), (0, 0, 1), (0, -1, 0), LID_INSIDE)
+    # the near walls and the top
+    face(lay, *LID_SIDE, (dx, top, 16 + dz), (1, 0, 0), (0, -1, 0), LEFT)
+    face(lay, *LID_SIDE, (16 + dx, top, 16 + dz), (0, 0, -1), (0, -1, 0), RIGHT)
+    face(lay, *LID_TOP, (dx, top, dz), (1, 0, 0), (0, 0, 1), TOP)
+
+
+def draw_base(lay):
+    """The base, open: its floor and far walls from inside, what it holds
+    standing up out of it, then its near walls in front."""
+    face(lay, *BASE_FLOOR, (0, 0, 0), (1, 0, 0), (0, 0, 1), INSIDE)
+    face(lay, *BASE_SIDE, (16, 8, 0), (-1, 0, 0), (0, -1, 0), INSIDE * 1.15)
+    face(lay, *BASE_SIDE, (0, 8, 0), (0, 0, 1), (0, -1, 0), INSIDE)
+    for name, x, y in ITEMS:
+        blit(lay, tex("item/%s.png" % name), 0, 0, 16, 16, x, y, 2)
+    face(lay, *BASE_SIDE, (0, 8, 16), (1, 0, 0), (0, -1, 0), LEFT)
+    face(lay, *BASE_SIDE, (16, 8, 16), (0, 0, -1), (0, -1, 0), RIGHT)
+
+
+def outline(dst, lay, width):
+    """Ring the layer's silhouette in OUTLINE, then lay it over dst."""
+    solid = {(x, y) for y in range(SIZE) for x in range(SIZE) if lay[y][x][3]}
+    for (x, y) in solid:
+        for oy in range(-width, width + 1):
+            for ox in range(-width, width + 1):
+                p = (x + ox, y + oy)
+                if p not in solid and 0 <= p[0] < SIZE and 0 <= p[1] < SIZE:
+                    dst[p[1]][p[0]] = OUTLINE
+    for (x, y) in solid:
+        dst[y][x] = lay[y][x]
 
 
 def build_icon():
-    box = vanilla("block/shulker_box.png")
-    sprite = blank()
-    for y in range(LID_ROWS):
-        sprite[y] = list(box[y])
-    sprite[LID_ROWS - 1] = [shade(px, 0.7) for px in box[LID_ROWS - 1]]   # the lid's lip
-    for y in range(LID_ROWS, LID_ROWS + GAP_ROWS):
-        sprite[y] = [shade(px, INSIDE) for px in box[y]]
-        sprite[y][0] = shade(box[y][0], 0.55)      # the box wall, seen edge on
-        sprite[y][15] = shade(box[y][15], 0.55)
-    for y in range(LID_ROWS + GAP_ROWS, 16):
-        sprite[y] = list(box[y])
-    sprite[LID_ROWS + GAP_ROWS] = [shade(px, 1.15) for px in box[LID_ROWS + GAP_ROWS]]   # the base's rim
-    return scale(sprite, 8)
+    img = canvas(PANEL)
+    left, top, scale = SLOT
+    blit(img, tex("gui/sprites/container/slot.png"), 0, 0, 18, 18, left, top, scale)
+    lay = canvas(CLEAR)
+    draw_lid(lay)
+    draw_base(lay)
+    outline(img, lay, 2)
+    return img
 
 
 if __name__ == "__main__":
     icon = build_icon()
-    assert len(icon) == 128 and len(icon[0]) == 128, "mod menu icons are 128x128"
+    assert len(icon) == SIZE and len(icon[0]) == SIZE, "mod menu icons are 128x128"
     write_png(OUT, icon)
