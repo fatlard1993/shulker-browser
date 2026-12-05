@@ -6,7 +6,6 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerConnection;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -33,7 +32,12 @@ public final class OpensAfterTheClick implements FabricClientGameTest {
 				check(player.containerMenu == player.inventoryMenu,
 					"the box opened inside the click that asked for it: " + player.containerMenu);
 			});
-			server.waitFor(s -> connection.getServerPlayer().containerMenu instanceof ChestMenu, 40);
+			// Any menu but the inventory: on its own the box opens as a plain chest menu, and beside
+			// chest-utils as chest-utils' own container screen, sort buttons and all.
+			server.waitFor(s -> {
+				ServerPlayer player = connection.getServerPlayer();
+				return player.containerMenu != player.inventoryMenu;
+			}, 40);
 		}
 		context.waitTicks(10);
 	}
