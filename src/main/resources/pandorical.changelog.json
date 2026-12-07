@@ -3,6 +3,9 @@
     "Right-click a shulker box in your inventory and its contents open where it sits. The box never leaves your pack."
   ],
   "versions": {
+    "1.0.7": [
+      "The demo's guide is Keeper as an enderman, where npcd is installed."
+    ],
     "1.0.6": [
       "Builds against Fabric API 0.168.0 and Loader 0.20.1, the suite's pin."
     ],
