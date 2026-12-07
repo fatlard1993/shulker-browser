@@ -1,5 +1,6 @@
 {
   "demo": {
+    "guide": { "name": "Keeper", "disguise": "minecraft:enderman" },
     "name": "Shulker Browser",
     "icon": "minecraft:purple_shulker_box",
     "about": [
