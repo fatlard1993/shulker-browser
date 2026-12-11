@@ -28,7 +28,8 @@
     "java": ">=25"
   },
   "suggests": {
-    "chest-utils": "*"
+    "chest-utils": "*",
+    "pandorical": "*"
   },
   "custom": {
     "modmenu": {

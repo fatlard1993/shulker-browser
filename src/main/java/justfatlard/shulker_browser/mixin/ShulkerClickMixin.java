@@ -47,6 +47,12 @@ public abstract class ShulkerClickMixin {
 		ItemStack stack = this.slots.get(slotId).getItem();
 		if (!ShulkerBrowser.isShulker(stack)) return;
 
+		// Not while what they carry is on loan: the click is still taken, and says why.
+		if (ShulkerBrowser.refusedOnLoan(opener)) {
+			ci.cancel();
+			return;
+		}
+
 		// Queued rather than opened here. Opening a menu closes the one this click arrived on,
 		// and tearing that down from inside its own click handler is asking the menu to finish
 		// reading a message it has already been told to forget. Scheduled, not executed: the click

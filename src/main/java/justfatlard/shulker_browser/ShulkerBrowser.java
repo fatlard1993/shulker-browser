@@ -18,6 +18,19 @@ public final class ShulkerBrowser {
 	}
 
 	/**
+	 * Whether this player's pack is on loan (an arena's loadout, a lesson's props, as the mod lending
+	 * it tells Pandorical), told to them and true. A box opened then would move things between a pack
+	 * that is not theirs and a box that may outlast the loan: made from nothing one way, lost the other.
+	 */
+	public static boolean refusedOnLoan(ServerPlayer player) {
+		Component lent = justfatlard.shulker_browser.integration.Loans.why(player);
+		if (lent == null) return false;
+		player.sendSystemMessage(Component.empty().append("You can't open a shulker box in hand while ").append(lent)
+			.append(": what you are carrying isn't yours to pack away").withStyle(net.minecraft.ChatFormatting.RED), true);
+		return true;
+	}
+
+	/**
 	 * Show this box's contents on an ordinary chest screen.
 	 *
 	 * <p>A real container menu rather than a drawn one, which is the whole reason this works on a
