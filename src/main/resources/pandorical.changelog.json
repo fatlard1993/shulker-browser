@@ -3,6 +3,9 @@
     "Right-click a shulker box in your inventory and its contents open where it sits. The box never leaves your pack."
   ],
   "versions": {
+    "1.0.9": [
+      "A shulker box in hand won't open while what you carry isn't yours, like an arena loadout or a lesson's props."
+    ],
     "1.0.8": [
       "Runs on Minecraft 26.4, and builds against Fabric API 0.169.2 and Loader 0.20.1, the suite's pin."
     ],
