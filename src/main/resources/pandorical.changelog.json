@@ -3,6 +3,9 @@
     "Right-click a shulker box in your inventory and its contents open where it sits. The box never leaves your pack."
   ],
   "versions": {
+    "1.0.10": [
+      "A shulker box opened in hand holds 99 of one thing a slot, as a box does, so filling it can't make a box that crashes whoever clicks it next."
+    ],
     "1.0.9": [
       "A shulker box in hand won't open while what you carry isn't yours, like an arena loadout or a lesson's props."
     ],
