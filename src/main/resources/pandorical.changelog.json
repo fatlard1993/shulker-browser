@@ -3,6 +3,9 @@
     "Right-click a shulker box in your inventory and its contents open where it sits. The box never leaves your pack."
   ],
   "versions": {
+    "1.0.11": [
+      "A shulker box opened in hand stacks as high as a placed one again."
+    ],
     "1.0.10": [
       "A shulker box opened in hand holds 99 of one thing a slot, as a box does, so filling it can't make a box that crashes whoever clicks it next."
     ],
