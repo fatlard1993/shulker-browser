@@ -53,6 +53,19 @@ public final class ShulkerContents extends SimpleContainer {
 	}
 
 	/**
+	 * A box's own cap, not a plain container's.
+	 *
+	 * <p>A mod that raises container stacking (stackz) raises this one too, and a box carried
+	 * holding more than 99 of one thing crashes a vanilla client on the next click: the codec for
+	 * its contents refuses any entry over 99. Vanilla's own number, held here whatever else is
+	 * installed.
+	 */
+	@Override
+	public int getMaxStackSize() {
+		return 99;
+	}
+
+	/**
 	 * Whether this box is allowed to hold that.
 	 *
 	 * <p>No shulker inside a shulker, which is vanilla's rule and worth keeping: a box that holds
