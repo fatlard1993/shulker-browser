@@ -2,6 +2,7 @@
   "overview": [
     "Right-click a shulker box in your inventory and its contents open where it sits. The box never leaves your pack."
   ],
+  "group": "Storage and crafting",
   "versions": {
     "1.0.11": [
       "A shulker box opened in hand stacks as high as a placed one again."
