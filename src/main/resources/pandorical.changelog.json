@@ -14,24 +14,17 @@
       "A shulker box in hand won't open while what you carry isn't yours, like an arena loadout or a lesson's props."
     ],
     "1.0.8": [
-      "Runs on Minecraft 26.4, and builds against Fabric API 0.169.2 and Loader 0.20.1, the suite's pin."
+      "Runs on Minecraft 26.4."
     ],
     "1.0.7": [
       "The demo's guide is Keeper as an enderman, where npcd is installed."
     ],
-    "1.0.6": [
-      "Builds against Fabric API 0.168.0 and Loader 0.20.1, the suite's pin."
-    ],
     "1.0.5": [
-      "Logs through the mod's SLF4J logger, as the rest of the suite does, rather than printing to stdout.",
       "A mod menu icon: a shulker box in an inventory slot, its lid risen off it and a diamond, a golden apple and an ender pearl coming up out of it."
     ],
     "1.0.4": [
       "A shulker box opens after the click that asked for it, not inside it.",
       "A demo to play in PvP Dimensions' onboarding."
-    ],
-    "1.0.3": [
-      "Drop changelog notes for changes nothing in the game shows."
     ],
     "1.0.0": [
       "A shulker box opens on a chest screen from the slots of any screen you have open.",
