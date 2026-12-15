@@ -27,6 +27,9 @@
     "minecraft": "${minecraftDependency}",
     "java": ">=25"
   },
+  "conflicts": {
+    "easyshulkerboxes": "*"
+  },
   "suggests": {
     "chest-utils": "*",
     "pandorical": "*"

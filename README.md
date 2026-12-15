@@ -23,6 +23,10 @@ Only with nothing held on the pointer, and only the right button. Picking a box 
 
 Server-side only, and Pandorical is not needed: it works for any client, including an unmodified one. Singleplayer works too.
 
+### Mods that do the same job
+
+Easy Shulker Boxes opens a shulker box from the inventory too. Each is listed as a conflict in this mod's manifest, so the loader says so at startup.
+
 ### Development
 
 Installing and the map of the source are in [DEVELOPMENT.md](DEVELOPMENT.md).
