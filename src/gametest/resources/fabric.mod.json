@@ -10,7 +10,8 @@
 		"fabric-client-gametest": [
 			"justfatlard.shulker_browser.gametest.SmokeTest",
 			"justfatlard.shulker_browser.gametest.OpensAfterTheClick",
-			"justfatlard.shulker_browser.gametest.NotOnLoan"
+			"justfatlard.shulker_browser.gametest.NotOnLoan",
+			"justfatlard.shulker_browser.gametest.Showcase"
 		]
 	},
 	"depends": {

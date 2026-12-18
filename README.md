@@ -4,6 +4,8 @@
 
 A shulker box opens where it sits, without placing it.
 
+![A shulker box named Mining trip open on a chest screen, its torches, tools and ores above the player's inventory, the box itself still in the first hotbar slot](screenshots/browsing.jpg)
+
 **Right-click a shulker box in your inventory** and its contents open on a chest screen. Take things out, put things in, close it. The box never leaves your pack.
 
 The same idea [Bundle Browser](https://github.com/fatlard1993/bundle-browser) has for bundles, for the container that actually gets carried around full.
