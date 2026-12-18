@@ -1,5 +1,7 @@
 # Shulker Browser
 
+<a href="https://fatlard1993.github.io/ender-index/mod/github/fatlard1993/shulker-browser"><img src="https://fatlard1993.github.io/ender-index/badge.svg" alt="Listed on ender index" height="20"></a>
+
 A shulker box opens where it sits, without placing it.
 
 **Right-click a shulker box in your inventory** and its contents open on a chest screen. Take things out, put things in, close it. The box never leaves your pack.
