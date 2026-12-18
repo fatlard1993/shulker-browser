@@ -1,6 +1,6 @@
 # Shulker Browser
 
-<a href="https://fatlard1993.github.io/ender-index/mod/github/fatlard1993/shulker-browser"><img src="https://fatlard1993.github.io/ender-index/badge.svg" alt="Listed on ender index" height="20"></a>
+<a href="https://fatlard1993.github.io/ender-index/mod/github/fatlard1993/shulker-browser"><img src="https://fatlard1993.github.io/ender-index/badge.svg" alt="Get it on ender index"></a>
 
 A shulker box opens where it sits, without placing it.
 
