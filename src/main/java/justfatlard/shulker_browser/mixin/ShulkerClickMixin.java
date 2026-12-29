@@ -2,11 +2,13 @@ package justfatlard.shulker_browser.mixin;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import justfatlard.shulker_browser.ShulkerBrowser;
+import justfatlard.shulker_browser.ShulkerContents;
 import net.minecraft.core.NonNullList;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -39,13 +41,22 @@ public abstract class ShulkerClickMixin {
 	@Inject(method = "clicked", at = @At("HEAD"), cancellable = true)
 	private void shulkerBrowser$openInstead(int slotId, int button, ContainerInput input,
 			Player player, CallbackInfo ci) {
-		if (input != ContainerInput.PICKUP || button != 1) return;
-		if (slotId < 0 || slotId >= this.slots.size()) return;
 		if (!(player instanceof ServerPlayer opener)) return;
+		boolean onSlot = slotId >= 0 && slotId < this.slots.size();
+
+		ShulkerContents open = ShulkerBrowser.shownIn((AbstractContainerMenu) (Object) this);
+		if (open != null && shulkerBrowser$movesOpenBox(open, onSlot ? this.slots.get(slotId).getItem() : ItemStack.EMPTY,
+				button, input, player)) {
+			ci.cancel();
+			return;
+		}
+
+		if (input != ContainerInput.PICKUP || button != 1 || !onSlot) return;
 		if (!getCarried().isEmpty()) return;
 
-		ItemStack stack = this.slots.get(slotId).getItem();
-		if (!ShulkerBrowser.isShulker(stack)) return;
+		Slot slot = this.slots.get(slotId);
+		if (!ShulkerBrowser.opensFrom(slot, player)) return;
+		ItemStack stack = slot.getItem();
 
 		// Not while what they carry is on loan: the click is still taken, and says why.
 		if (ShulkerBrowser.refusedOnLoan(opener)) {
@@ -58,7 +69,18 @@ public abstract class ShulkerClickMixin {
 		// reading a message it has already been told to forget. Scheduled, not executed: the click
 		// arrives on the server thread, where execute would open it right here after all.
 		net.minecraft.server.MinecraftServer server = opener.level().getServer();
-		server.schedule(new net.minecraft.server.TickTask(server.getTickCount(), () -> ShulkerBrowser.open(opener, stack)));
+		server.schedule(new net.minecraft.server.TickTask(server.getTickCount(), () ->
+			ShulkerBrowser.open(opener, stack, slot.container, slot.getContainerSlot())));
 		ci.cancel();
+	}
+
+	/** A box stays put while it is open, and one already gone from under its screen takes no more clicks. */
+	@Unique
+	private static boolean shulkerBrowser$movesOpenBox(ShulkerContents open, ItemStack clicked, int button,
+			ContainerInput input, Player player) {
+		if (!open.isThere() || clicked == open.box()) return true;
+		// A number key, or the offhand's, trades the clicked square for one of the pack's.
+		return input == ContainerInput.SWAP && button >= 0 && button < player.getInventory().getContainerSize()
+			&& player.getInventory().getItem(button) == open.box();
 	}
 }

@@ -1,6 +1,7 @@
 package justfatlard.shulker_browser;
 
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -10,8 +11,7 @@ public class Main implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
-		// Nothing to register. The whole mod is one interception and a container view of an item
-		// that already holds everything it needs.
+		ServerTickEvents.END_SERVER_TICK.register(ShulkerBrowser::shutTheGone);
 		LOGGER.info("Loaded");
 	}
 }

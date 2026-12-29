@@ -6,7 +6,7 @@ A shulker box opens where it sits, without placing it.
 
 ![A shulker box named Mining trip open on a chest screen, its torches, tools and ores above the player's inventory, the box itself still in the first hotbar slot](screenshots/browsing.jpg)
 
-**Right-click a shulker box in your inventory** and its contents open on a chest screen. Take things out, put things in, close it. The box never leaves your pack.
+**Right-click a shulker box in your inventory** and its contents open on the screen a placed one has. Take things out, put things in, close it. The box never leaves your pack.
 
 The same idea [Bundle Browser](https://github.com/fatlard1993/bundle-browser) has for bundles, for the container that actually gets carried around full.
 
@@ -17,6 +17,7 @@ Only with nothing held on the pointer, and only the right button. Picking a box 
 ## Details worth knowing
 
 - **Written back on every change**, not on close. A screen can end without closing (a disconnect, a crash, a server going down), and a shulker that quietly forgot the last thing you put in it is worse than one you could not open at all.
+- **The box stays put while it is open.** It can't be moved until you close it, and if somebody else takes it out of the chest it sits in, its screen closes.
 - **Any open screen's slots**, not only your own pack's: a box sitting in an open chest opens the same way, and stays in the chest.
 - **No box inside a box.** Vanilla's rule, kept: the contents of an inner box stop being visible to anything looking at the outer one.
 - **Not while what you carry is lent.** Where [Pandorical](https://github.com/fatlard1993/pandorical) knows your pack is on loan, a [PvP Dimensions](https://github.com/fatlard1993/pvp-dimensions) arena's loadout or a lesson's props, the click is refused and says why.

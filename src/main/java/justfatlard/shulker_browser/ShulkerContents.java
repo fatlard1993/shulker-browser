@@ -1,8 +1,9 @@
 package justfatlard.shulker_browser;
 
-import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
 
@@ -24,32 +25,58 @@ public final class ShulkerContents extends SimpleContainer {
 
 	private final ItemStack box;
 
-	public ShulkerContents(ItemStack box) {
+	/** The pack or chest the box sits in, and which of its squares. */
+	private final Container holder;
+	private final int square;
+
+	public ShulkerContents(ItemStack box, Container holder, int square) {
 		super(SLOTS);
 		this.box = box;
-
-		NonNullList<ItemStack> unpacked = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
-		box.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(unpacked);
-
-		for (int slot = 0; slot < SLOTS; slot++) {
-			setItem(slot, unpacked.get(slot));
-		}
+		this.holder = holder;
+		this.square = square;
+		box.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(getItems());
 	}
 
-	/** The box this is a view of, so a caller can check it is still the one it opened. */
 	public ItemStack box() {
 		return this.box;
+	}
+
+	/**
+	 * Whether the box is still where it was opened. The game moves an item by copying it, so a box
+	 * picked up, dropped or sorted elsewhere is another object, and this one is what it was before:
+	 * anything written to it is lost, and anything taken out of it is in the other as well.
+	 */
+	public boolean isThere() {
+		return !this.box.isEmpty() && this.holder.getItem(this.square) == this.box;
+	}
+
+	@Override
+	public boolean stillValid(Player player) {
+		return isThere() && this.holder.stillValid(player);
+	}
+
+	@Override
+	public ItemStack getItem(int slot) {
+		return isThere() ? super.getItem(slot) : ItemStack.EMPTY;
+	}
+
+	@Override
+	public ItemStack removeItem(int slot, int count) {
+		return isThere() ? super.removeItem(slot, count) : ItemStack.EMPTY;
+	}
+
+	@Override
+	public ItemStack removeItemNoUpdate(int slot) {
+		return isThere() ? super.removeItemNoUpdate(slot) : ItemStack.EMPTY;
 	}
 
 	@Override
 	public void setChanged() {
 		super.setChanged();
-
-		java.util.List<ItemStack> items = new java.util.ArrayList<>(SLOTS);
-		for (int slot = 0; slot < SLOTS; slot++) {
-			items.add(getItem(slot));
-		}
-		this.box.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(items));
+		if (!isThere()) return;
+		this.box.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(getItems()));
+		// The chest it sits in is saved only if it is told something in it changed.
+		this.holder.setChanged();
 	}
 
 	/**
@@ -61,6 +88,6 @@ public final class ShulkerContents extends SimpleContainer {
 	 */
 	@Override
 	public boolean canPlaceItem(int slot, ItemStack stack) {
-		return stack.isEmpty() || stack.getItem().canFitInsideContainerItems();
+		return isThere() && (stack.isEmpty() || stack.getItem().canFitInsideContainerItems());
 	}
 }
